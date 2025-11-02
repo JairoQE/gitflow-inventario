@@ -1,4 +1,4 @@
-## v1.0.0 – 2025-11-02
+## [v1.0.0]– 2025-11-02
 ### Added
 
 - Versión inicial del Sistema de Inventario, desarrollada en Flask con conexión a PostgreSQL.
