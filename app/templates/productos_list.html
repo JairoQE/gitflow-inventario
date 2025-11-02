@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Listado de Productos</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in productos %}
+    <tr>
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.categoria }}</td>
+      <td>{{ p.precio }}</td>
+      <td>{{ p.stock }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
