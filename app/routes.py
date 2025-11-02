@@ -25,3 +25,27 @@ def nuevo():
         return redirect(url_for("productos.listar"))
 
     return render_template("productos_form.html")
+@bp.route("/editar/<int:id>", methods=["GET", "POST"])
+def editar(id):
+    producto = Producto.query.get_or_404(id)
+
+    if request.method == "POST":
+        producto.nombre = request.form["nombre"].strip()
+        producto.categoria = request.form["categoria"].strip()
+        producto.precio = float(request.form["precio"])
+        producto.stock = int(request.form["stock"])
+
+        # 🔴 BUG intencional: en esta versión aún NO validamos stock < 0
+        # (lo corregiremos en el hotfix)
+        db.session.commit()
+        flash("Producto actualizado correctamente", "success")
+        return redirect(url_for("productos.listar"))
+
+    return render_template("productos_form.html", producto=producto)
+@bp.route("/eliminar/<int:id>", methods=["POST"])
+def eliminar(id):
+    producto = Producto.query.get_or_404(id)
+    db.session.delete(producto)
+    db.session.commit()
+    flash("Producto eliminado correctamente", "info")
+    return redirect(url_for("productos.listar"))
