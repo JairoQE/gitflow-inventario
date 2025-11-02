@@ -12,36 +12,63 @@ def listar():
 @bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
     if request.method == "POST":
-        nombre = request.form["nombre"].strip()
-        categoria = request.form["categoria"].strip()
-        precio = float(request.form["precio"])
-        stock = int(request.form["stock"])
+        nombre = (request.form.get("nombre") or "").strip()
+        categoria = (request.form.get("categoria") or "").strip()
 
-        # 🔴 En esta versión NO validamos stock negativo (bug intencional)
-        nuevo_producto = Producto(nombre=nombre, categoria=categoria, precio=precio, stock=stock)
-        db.session.add(nuevo_producto)
+        # Validación de números y no-negatividad
+        try:
+            precio = float(request.form.get("precio", "0").strip())
+            stock = int((request.form.get("stock", "0").strip()))
+        except ValueError:
+            flash("Precio y stock deben ser números válidos.", "danger")
+            return redirect(url_for("productos.nuevo"))
+
+        if precio < 0:
+            flash("El precio no puede ser negativo.", "danger")
+            return redirect(url_for("productos.nuevo"))
+
+        if stock < 0:
+            flash("El stock no puede ser negativo.", "danger")
+            return redirect(url_for("productos.nuevo"))
+
+        p = Producto(nombre=nombre, categoria=categoria, precio=precio, stock=stock)
+        db.session.add(p)
         db.session.commit()
-        flash("Producto agregado correctamente", "success")
+        flash("Producto agregado correctamente.", "success")
         return redirect(url_for("productos.listar"))
 
     return render_template("productos_form.html")
+
 @bp.route("/editar/<int:id>", methods=["GET", "POST"])
 def editar(id):
     producto = Producto.query.get_or_404(id)
 
     if request.method == "POST":
-        producto.nombre = request.form["nombre"].strip()
-        producto.categoria = request.form["categoria"].strip()
-        producto.precio = float(request.form["precio"])
-        producto.stock = int(request.form["stock"])
+        producto.nombre = (request.form.get("nombre") or "").strip()
+        producto.categoria = (request.form.get("categoria") or "").strip()
 
-        # 🔴 BUG intencional: en esta versión aún NO validamos stock < 0
-        # (lo corregiremos en el hotfix)
+        # Validación de números y no-negatividad
+        try:
+            producto.precio = float(request.form.get("precio", "0").strip())
+            producto.stock = int((request.form.get("stock", "0").strip()))
+        except ValueError:
+            flash("Precio y stock deben ser números válidos.", "danger")
+            return redirect(url_for("productos.editar", id=id))
+
+        if producto.precio < 0:
+            flash("El precio no puede ser negativo.", "danger")
+            return redirect(url_for("productos.editar", id=id))
+
+        if producto.stock < 0:
+            flash("El stock no puede ser negativo.", "danger")
+            return redirect(url_for("productos.editar", id=id))
+
         db.session.commit()
-        flash("Producto actualizado correctamente", "success")
+        flash("Producto actualizado correctamente.", "success")
         return redirect(url_for("productos.listar"))
 
     return render_template("productos_form.html", producto=producto)
+
 @bp.route("/eliminar/<int:id>", methods=["POST"])
 def eliminar(id):
     producto = Producto.query.get_or_404(id)
